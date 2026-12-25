@@ -48,8 +48,11 @@ import('pkgconfig').generate(
     libraries_private: ['-lsodium', '-lcrypt'],
 )
 
-test('link', executable('test-link', 'tests/TestLink.vala',
-    dependencies: deps,
-    include_directories: include_directories('.'),
-    vala_args: ['--vapidir', meson.current_build_dir(), '--pkg', 'oculus-link-1'],
-    link_with: liboculuslink))
+foreach name, source : {'link': 'tests/TestLink.vala', 'state': 'tests/TestState.vala'}
+    test(name, executable('test-' + name, source,
+        dependencies: [deps, valac.find_library('posix')],
+        include_directories: include_directories('.'),
+        vala_args: ['--vapidir', meson.current_build_dir(), '--pkg', 'oculus-link-1'],
+        link_with: liboculuslink,
+        build_by_default: false))
+endforeach
